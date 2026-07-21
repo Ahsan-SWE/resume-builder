@@ -1,0 +1,226 @@
+[
+  {
+    "path": ".editorconfig",
+    "bytes": 188
+  },
+  {
+    "path": ".env.example",
+    "bytes": 250
+  },
+  {
+    "path": ".github/dependabot.yml",
+    "bytes": 480
+  },
+  {
+    "path": ".github/pull_request_template.md",
+    "bytes": 407
+  },
+  {
+    "path": ".github/workflows/ci.yml",
+    "bytes": 1514
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 331
+  },
+  {
+    "path": ".husky/pre-commit",
+    "bytes": 16
+  },
+  {
+    "path": ".nvmrc",
+    "bytes": 3
+  },
+  {
+    "path": ".prettierignore",
+    "bytes": 77
+  },
+  {
+    "path": "AGENTS.md",
+    "bytes": 519
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "bytes": 602
+  },
+  {
+    "path": "README.md",
+    "bytes": 2042
+  },
+  {
+    "path": "docs/phase-0-acceptance.md",
+    "bytes": 1197
+  },
+  {
+    "path": "eslint.config.mjs",
+    "bytes": 662
+  },
+  {
+    "path": "next-env.d.ts",
+    "bytes": 212
+  },
+  {
+    "path": "next.config.ts",
+    "bytes": 609
+  },
+  {
+    "path": "package.json",
+    "bytes": 1704
+  },
+  {
+    "path": "playwright.config.ts",
+    "bytes": 852
+  },
+  {
+    "path": "postcss.config.mjs",
+    "bytes": 94
+  },
+  {
+    "path": "prettier.config.mjs",
+    "bytes": 178
+  },
+  {
+    "path": "scripts/prepare.mjs",
+    "bytes": 415
+  },
+  {
+    "path": "src/app/(dashboard)/dashboard/layout.tsx",
+    "bytes": 225
+  },
+  {
+    "path": "src/app/(dashboard)/dashboard/page.tsx",
+    "bytes": 3721
+  },
+  {
+    "path": "src/app/(dashboard)/dashboard/resumes/[resumeId]/edit/page.tsx",
+    "bytes": 255
+  },
+  {
+    "path": "src/app/(dashboard)/dashboard/settings/page.tsx",
+    "bytes": 724
+  },
+  {
+    "path": "src/app/(dashboard)/dashboard/templates/page.tsx",
+    "bytes": 769
+  },
+  {
+    "path": "src/app/api/health/route.ts",
+    "bytes": 359
+  },
+  {
+    "path": "src/app/error.tsx",
+    "bytes": 1011
+  },
+  {
+    "path": "src/app/global-error.tsx",
+    "bytes": 753
+  },
+  {
+    "path": "src/app/globals.css",
+    "bytes": 1930
+  },
+  {
+    "path": "src/app/layout.tsx",
+    "bytes": 647
+  },
+  {
+    "path": "src/app/loading.tsx",
+    "bytes": 425
+  },
+  {
+    "path": "src/app/not-found.tsx",
+    "bytes": 646
+  },
+  {
+    "path": "src/app/page.tsx",
+    "bytes": 4285
+  },
+  {
+    "path": "src/components/editor/editor-wireframe.tsx",
+    "bytes": 7908
+  },
+  {
+    "path": "src/components/layout/app-shell.tsx",
+    "bytes": 1983
+  },
+  {
+    "path": "src/components/ui/badge.tsx",
+    "bytes": 650
+  },
+  {
+    "path": "src/components/ui/button.tsx",
+    "bytes": 2313
+  },
+  {
+    "path": "src/components/ui/card.tsx",
+    "bytes": 349
+  },
+  {
+    "path": "src/components/ui/dialog.tsx",
+    "bytes": 1748
+  },
+  {
+    "path": "src/components/ui/form-field.tsx",
+    "bytes": 1084
+  },
+  {
+    "path": "src/components/ui/input.tsx",
+    "bytes": 672
+  },
+  {
+    "path": "src/components/ui/select.tsx",
+    "bytes": 696
+  },
+  {
+    "path": "src/components/ui/toast.tsx",
+    "bytes": 2599
+  },
+  {
+    "path": "src/lib/errors/app-error.ts",
+    "bytes": 490
+  },
+  {
+    "path": "src/lib/observability/logger.ts",
+    "bytes": 1207
+  },
+  {
+    "path": "src/lib/observability/request-id.ts",
+    "bytes": 208
+  },
+  {
+    "path": "src/lib/utils/cn.ts",
+    "bytes": 559
+  },
+  {
+    "path": "src/proxy.ts",
+    "bytes": 622
+  },
+  {
+    "path": "tests/e2e/foundation.spec.ts",
+    "bytes": 1109
+  },
+  {
+    "path": "tests/setup.ts",
+    "bytes": 43
+  },
+  {
+    "path": "tests/unit/components/button.test.tsx",
+    "bytes": 777
+  },
+  {
+    "path": "tests/unit/components/form-field.test.tsx",
+    "bytes": 654
+  },
+  {
+    "path": "tests/unit/lib/cn.test.ts",
+    "bytes": 354
+  },
+  {
+    "path": "tsconfig.json",
+    "bytes": 899
+  },
+  {
+    "path": "vitest.config.mts",
+    "bytes": 657
+  }
+]
