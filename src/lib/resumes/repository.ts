@@ -162,22 +162,24 @@ export async function createResumeRecord({
   const resumeId = crypto.randomUUID();
   const now = new Date();
 
-  await db.batch([
-    db.insert(resumes).values({
+  await db.transaction(async (tx) => {
+    await tx.insert(resumes).values({
       id: resumeId,
       userId,
       title,
       templateKey,
       createdAt: now,
       updatedAt: now,
-    }),
-    db.insert(resumeBasics).values({
+    });
+
+    await tx.insert(resumeBasics).values({
       resumeId,
       userId,
       createdAt: now,
       updatedAt: now,
-    }),
-    db.insert(resumeSections).values(
+    });
+
+    await tx.insert(resumeSections).values(
       DEFAULT_RESUME_SECTIONS.map((section) => ({
         id: crypto.randomUUID(),
         resumeId,
@@ -188,8 +190,8 @@ export async function createResumeRecord({
         createdAt: now,
         updatedAt: now,
       })),
-    ),
-  ]);
+    );
+  });
 
   const created = await getResumeRecord({ userId, resumeId });
 
@@ -320,8 +322,8 @@ export async function duplicateResumeRecord({
           sortOrder: section.sortOrder,
         }));
 
-  await db.batch([
-    db.insert(resumes).values({
+  await db.transaction(async (tx) => {
+    await tx.insert(resumes).values({
       id: resumeId,
       userId,
       title,
@@ -332,15 +334,17 @@ export async function duplicateResumeRecord({
       themeSettings: source.themeSettings,
       createdAt: now,
       updatedAt: now,
-    }),
-    db.insert(resumeBasics).values({
+    });
+
+    await tx.insert(resumeBasics).values({
       resumeId,
       userId,
       ...source.basics,
       createdAt: now,
       updatedAt: now,
-    }),
-    db.insert(resumeSections).values(
+    });
+
+    await tx.insert(resumeSections).values(
       sections.map((section) => ({
         id: crypto.randomUUID(),
         userId,
@@ -352,8 +356,8 @@ export async function duplicateResumeRecord({
         createdAt: now,
         updatedAt: now,
       })),
-    ),
-  ]);
+    );
+  });
 
   return getResumeRecord({ userId, resumeId });
 }
