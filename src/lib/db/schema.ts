@@ -1,14 +1,18 @@
 import { relations, sql } from "drizzle-orm";
+
+import type { ResumeThemeSettings } from "../resumes/theme";
 import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -160,6 +164,125 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   }),
 }));
 
+export const resumes = pgTable(
+  "resumes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 160 }).default("Untitled Resume").notNull(),
+    templateKey: varchar("template_key", { length: 50 }).default("classic").notNull(),
+    templateVersion: integer("template_version").default(1).notNull(),
+    locale: varchar("locale", { length: 10 }).default("en").notNull(),
+    revision: integer("revision").default(1).notNull(),
+    themeSettings: jsonb("theme_settings")
+      .$type<ResumeThemeSettings>()
+      .default({})
+      .notNull(),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    unique("resumes_id_user_unique").on(table.id, table.userId),
+    index("resumes_dashboard_idx").on(table.userId, table.updatedAt),
+    index("resumes_deleted_idx").on(table.userId, table.deletedAt),
+    check("resumes_title_not_blank_check", sql`char_length(trim(${table.title})) > 0`),
+    check(
+      "resumes_template_key_check",
+      sql`${table.templateKey} in ('classic', 'modern', 'minimal', 'professional', 'executive', 'compact', 'elegant', 'technical', 'sidebar', 'creative')`,
+    ),
+    check("resumes_locale_check", sql`${table.locale} in ('en', 'bn')`),
+    check("resumes_revision_positive_check", sql`${table.revision} > 0`),
+    check("resumes_template_version_positive_check", sql`${table.templateVersion} > 0`),
+  ],
+);
+
+export const resumeBasics = pgTable(
+  "resume_basics",
+  {
+    resumeId: uuid("resume_id").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    fullName: varchar("full_name", { length: 160 }),
+    headline: varchar("headline", { length: 200 }),
+    email: varchar("email", { length: 320 }),
+    phone: varchar("phone", { length: 40 }),
+    website: text("website"),
+    summary: text("summary"),
+    photoBlobKey: text("photo_blob_key"),
+    addressLine1: varchar("address_line_1", { length: 200 }),
+    addressLine2: varchar("address_line_2", { length: 200 }),
+    city: varchar("city", { length: 100 }),
+    region: varchar("region", { length: 100 }),
+    postalCode: varchar("postal_code", { length: 30 }),
+    country: varchar("country", { length: 100 }),
+    ...timestamps,
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.resumeId, table.userId],
+      foreignColumns: [resumes.id, resumes.userId],
+      name: "resume_basics_resume_owner_fk",
+    }).onDelete("cascade"),
+    index("resume_basics_user_id_idx").on(table.userId),
+  ],
+);
+
+export const resumeSections = pgTable(
+  "resume_sections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull(),
+    resumeId: uuid("resume_id").notNull(),
+    sectionKey: varchar("section_key", { length: 50 }).notNull(),
+    customLabel: varchar("custom_label", { length: 100 }),
+    enabled: boolean("enabled").default(true).notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.resumeId, table.userId],
+      foreignColumns: [resumes.id, resumes.userId],
+      name: "resume_sections_resume_owner_fk",
+    }).onDelete("cascade"),
+    unique("resume_sections_resume_key_unique").on(table.resumeId, table.sectionKey),
+    index("resume_sections_resume_sort_idx").on(
+      table.userId,
+      table.resumeId,
+      table.sortOrder,
+    ),
+    check(
+      "resume_sections_key_check",
+      sql`${table.sectionKey} in ('summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'training', 'languages', 'awards', 'volunteer', 'references', 'links')`,
+    ),
+    check("resume_sections_sort_order_check", sql`${table.sortOrder} >= 0`),
+  ],
+);
+
+export const resumesRelations = relations(resumes, ({ one, many }) => ({
+  user: one(users, {
+    fields: [resumes.userId],
+    references: [users.id],
+  }),
+  basics: one(resumeBasics),
+  sections: many(resumeSections),
+}));
+
+export const resumeBasicsRelations = relations(resumeBasics, ({ one }) => ({
+  resume: one(resumes, {
+    fields: [resumeBasics.resumeId],
+    references: [resumes.id],
+  }),
+}));
+
+export const resumeSectionsRelations = relations(resumeSections, ({ one }) => ({
+  resume: one(resumes, {
+    fields: [resumeSections.resumeId],
+    references: [resumes.id],
+  }),
+}));
+
 export const authSchema = {
   user: users,
   session: userSessions,
@@ -175,8 +298,14 @@ export const schema = {
   authVerifications,
   authRateLimits,
   auditLogs,
+  resumes,
+  resumeBasics,
+  resumeSections,
   usersRelations,
   userSessionsRelations,
   authAccountsRelations,
   auditLogsRelations,
+  resumesRelations,
+  resumeBasicsRelations,
+  resumeSectionsRelations,
 };

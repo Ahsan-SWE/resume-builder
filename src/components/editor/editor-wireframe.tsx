@@ -13,7 +13,13 @@ import { cn } from "@/lib/utils/cn";
 
 type MobilePanel = "editor" | "preview";
 
-export function EditorWireframe() {
+type EditorWireframeProps = {
+  resumeId: string;
+  title: string;
+  templateKey: string;
+};
+
+export function EditorWireframe({ resumeId, title, templateKey }: EditorWireframeProps) {
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>("editor");
   const { showToast } = useToast();
 
@@ -22,13 +28,12 @@ export function EditorWireframe() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">
-              Software Engineer Resume
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
             <Badge tone="success">Saved</Badge>
           </div>
           <p className="mt-1 text-sm text-muted">
-            Phase 0 editor wireframe — data persistence begins in Phase 2.
+            Resume record #{resumeId.slice(0, 8)} · {templateKey} template. Content
+            editing begins in Phase 3.
           </p>
         </div>
 
@@ -117,7 +122,7 @@ export function EditorWireframe() {
               </div>
 
               <FormField id="template" label="Template">
-                <Select defaultValue="modern" id="template">
+                <Select defaultValue={templateKey} id="template">
                   <option value="classic">Classic</option>
                   <option value="modern">Modern</option>
                   <option value="minimal">Minimal</option>

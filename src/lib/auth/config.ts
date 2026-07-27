@@ -155,17 +155,6 @@ export const auth = betterAuth({
     },
     useSecureCookies: production,
     cookiePrefix: "resume_builder",
-    cookies: {
-      session_token: {
-        name: production ? "__Host-resume_session" : "resume_session",
-        attributes: {
-          httpOnly: true,
-          secure: production,
-          sameSite: "lax",
-          path: "/",
-        },
-      },
-    },
     backgroundTasks: {
       handler: (promise) => {
         after(() => promise);

@@ -1,6 +1,6 @@
 {
   "name": "resume-builder-saas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Multi-user resume builder SaaS built with Next.js.",
   "engines": {
@@ -28,17 +28,17 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "next": "16.2.10",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
-    "zod": "4.4.3",
     "@better-auth/drizzle-adapter": "1.6.23",
-    "@neondatabase/serverless": "1.1.0",
     "@node-rs/argon2": "2.0.2",
     "better-auth": "1.6.23",
     "drizzle-orm": "0.45.2",
+    "next": "16.2.10",
+    "pg": "^8.22.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
     "resend": "6.17.2",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
@@ -47,9 +47,13 @@
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.2",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.20.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.0.3",
     "@vitest/coverage-v8": "4.1.10",
+    "dotenv": "17.4.2",
+    "drizzle-kit": "0.31.10",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.2.10",
     "husky": "9.1.7",
@@ -58,10 +62,7 @@
     "prettier": "3.9.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5.9.0",
-    "vitest": "4.1.10",
-    "dotenv": "17.4.2",
-    "drizzle-kit": "0.31.10",
-    "@vitejs/plugin-react": "6.0.3"
+    "vitest": "4.1.10"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [
