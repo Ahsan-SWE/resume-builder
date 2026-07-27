@@ -6,9 +6,14 @@ if (!existsSync(".git")) {
   process.exit(0);
 }
 
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
-const result = spawnSync(npmCommand, ["exec", "--", "husky"], {
+const result = spawnSync("npm", ["exec", "--", "husky"], {
   stdio: "inherit",
+  shell: true,
 });
 
-process.exit(result.status ?? 1);
+if (result.error) {
+  console.error("Husky setup failed:", result.error.message);
+  process.exit(1);
+}
+
+process.exit(result.status ?? 0);

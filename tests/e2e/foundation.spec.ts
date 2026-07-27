@@ -39,3 +39,14 @@ test("health endpoint checks database readiness", async ({ request }) => {
     status: "ok",
   });
 });
+
+test("resume API rejects unauthenticated access", async ({ request }) => {
+  const response = await request.get("/api/v1/resumes");
+
+  expect(response.status()).toBe(401);
+  await expect(response.json()).resolves.toMatchObject({
+    error: {
+      code: "AUTHENTICATION_REQUIRED",
+    },
+  });
+});

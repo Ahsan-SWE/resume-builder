@@ -1,66 +1,50 @@
-# Resume Builder SaaS — Phase 1
+# Resume Builder SaaS — Phase 2
 
-Production-oriented foundation for a multi-user resume builder built with
-Next.js, Neon PostgreSQL, Drizzle ORM, Better Auth, Resend, and Vercel.
+Production-oriented multi-user resume builder built with Next.js, Neon
+PostgreSQL, Drizzle ORM, Better Auth, Resend, and Vercel.
 
-## Phase 1 includes
+Phase 2 replaces the demo dashboard with an owner-scoped resume management
+domain.
 
-- Neon PostgreSQL through the serverless HTTP driver
-- Drizzle schema and generated SQL migration
-- UUID-based users, sessions, accounts, verification, rate-limit, and audit tables
-- Better Auth email/password authentication
+## Implemented
+
+### Authentication foundation
+
+- Email/password signup and login
 - Mandatory email verification
-- Password reset with existing-session revocation
+- Password reset and database-backed sessions
 - Argon2id password hashing
-- Database-backed sessions
-- Database-backed authentication rate limiting
-- Resend verification and password-reset emails
-- Protected `/dashboard` routes
-- Server-side session revalidation
-- Auth pages for signup, login, verification, forgotten password, and reset
+- Protected dashboard routes
+- Resend transactional email
 - Authentication audit events
-- Database-aware `/api/health`
-- PostgreSQL-backed GitHub Actions CI
 
-The dashboard still contains Phase 0 resume demo data. Real resume persistence
-starts in Phase 2.
+### Resume management
+
+- `resumes`, `resume_basics`, and `resume_sections` tables
+- Composite owner foreign keys for child records
+- Default resume sections created atomically with each resume
+- Real user-owned dashboard data
+- Create, list, read, rename, template selection, duplicate, soft delete, and restore
+- Recently updated ordering
+- Owner-scoped server queries
+- `404` responses for missing or non-owned resumes
+- Resume audit events
+- Request validation and standard API error envelopes
+- Same-origin mutation checks and 256 KB request limits
+- Editor route ownership validation
 
 ## Requirements
 
 - Node.js 20.17 or newer; Node.js 22 is recommended
 - npm 10 or newer
-- Neon PostgreSQL database
-- Resend account with a verified sending domain
-
-## Vercel and Neon setup
-
-1. Create a Vercel project from this repository.
-2. Open the project Marketplace and add Neon.
-3. Link the Neon database to the Vercel project.
-4. Confirm that `DATABASE_URL` is available in Development, Preview, and Production.
-5. Use separate Neon databases or branches for Preview and Production.
-
-Use the pooled Neon connection string. Do not expose it through a
-`NEXT_PUBLIC_` variable.
-
-## Resend setup
-
-1. Add Resend through the Vercel Marketplace or create an API key in Resend.
-2. Verify the domain used for authentication emails.
-3. Configure:
-
-```dotenv
-RESEND_API_KEY=re_...
-EMAIL_FROM=Resume Builder <auth@yourdomain.com>
-```
+- Neon PostgreSQL
+- Resend account
+- Custom domain only when emailing recipients other than the Resend account owner
 
 ## Local environment
 
-```bash
-cp .env.example .env.local
-```
-
-Fill in:
+Copy `.env.example` to `.env.local`. Next.js and Drizzle Kit both load
+`.env.local`; `.env` remains an optional fallback.
 
 ```dotenv
 APP_URL=http://localhost:3000
@@ -68,14 +52,16 @@ BETTER_AUTH_URL=http://localhost:3000
 DATABASE_URL=postgresql://...
 BETTER_AUTH_SECRET=...
 RESEND_API_KEY=re_...
-EMAIL_FROM=Resume Builder <auth@yourdomain.com>
-LOG_LEVEL=info
+EMAIL_FROM=Resume Builder <onboarding@resend.dev>
+LOG_LEVEL=debug
 ```
 
-Generate the auth secret:
+Never commit either file.
+
+Generate an auth secret:
 
 ```bash
-openssl rand -base64 32
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
 ## Install and migrate
@@ -83,56 +69,56 @@ openssl rand -base64 32
 ```bash
 npm ci
 npm run db:migrate
-```
-
-For the first install before a lockfile exists, use `npm install`. This
-repository already includes the generated lockfile.
-
-Start the application:
-
-```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
-
-## Authentication routes
-
-- `/signup`
-- `/login`
-- `/verify-email`
-- `/forgot-password`
-- `/reset-password`
-- `/api/auth/[...all]`
-
-## Protected routes
-
-- `/dashboard`
-- `/dashboard/templates`
-- `/dashboard/settings`
-- `/dashboard/resumes/:resumeId/edit`
-
-The proxy performs an optimistic cookie check for user experience. Every
-protected server layout also validates the session against PostgreSQL. Never
-treat the proxy cookie check as authorization.
-
-## Database commands
-
-```bash
-npm run db:generate
-npm run db:migrate
-npm run db:push
-npm run db:studio
-```
-
-Production deployments must use committed migrations. Do not use `db:push`
-against Production.
-
-Current migration:
+Phase 2 adds:
 
 ```text
-drizzle/0000_fine_dragon_lord.sql
+drizzle/0001_resume_management.sql
 ```
+
+After migration, Neon should contain:
+
+```text
+resumes
+resume_basics
+resume_sections
+```
+
+Production deployments must use committed migrations. Do not run `db:push`
+against Production.
+
+## Resume API
+
+```text
+GET    /api/v1/resumes
+POST   /api/v1/resumes
+GET    /api/v1/resumes/:resumeId
+PATCH  /api/v1/resumes/:resumeId
+DELETE /api/v1/resumes/:resumeId
+
+POST   /api/v1/resumes/:resumeId/duplicate
+POST   /api/v1/resumes/:resumeId/restore
+```
+
+List deleted resumes:
+
+```text
+GET /api/v1/resumes?status=deleted
+```
+
+All endpoints require an authenticated session. Mutation endpoints also verify
+the request origin.
+
+## Dashboard behaviour
+
+- New resumes start with the `classic` template and 12 configured sections.
+- Active resumes are ordered by `updated_at DESC`.
+- Delete is a soft delete.
+- Deleted resumes appear in the Trash section and can be restored.
+- Duplicate creates an independent resume, basics record, and section records.
+- Opening another user's resume returns `404`.
 
 ## Quality commands
 
@@ -145,58 +131,15 @@ npm run build
 npm run test:e2e
 ```
 
-Install Playwright Chromium once:
+## Phase 2 documentation
 
-```bash
-npx playwright install --with-deps chromium
-```
-
-Public-page and redirect E2E tests can run without a database. After applying
-migrations, set `E2E_DATABASE_READY=true` to enable the `/api/health`
-readiness test.
-
-A custom local Chromium executable can be selected when necessary:
-
-```bash
-PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e
-```
-
-## GitHub Actions
-
-CI starts PostgreSQL 17 as a service, applies Drizzle migrations, then runs:
-
-1. formatting
-2. linting
-3. TypeScript
-4. unit tests
-5. production build
-6. Playwright tests
-
-The CI email credentials are placeholders; tests do not send external email.
-
-## Security defaults
-
-- Email verification is mandatory.
-- Password length is 10–128 characters.
-- Password hashes use Argon2id with 64 MiB memory and three iterations.
-- Password reset links expire after 30 minutes.
-- Password reset revokes active sessions.
-- Sessions expire after seven days and refresh daily.
-- Verification identifiers are stored hashed.
-- Auth mutation endpoints are rate limited in PostgreSQL.
-- Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in Production.
-- Dashboard pages validate sessions server-side.
-- Audit records do not contain passwords, raw tokens, or resume content.
-
-## Phase 1 acceptance and validation
-
-- [`docs/phase-1-acceptance.md`](docs/phase-1-acceptance.md)
-- [`docs/phase-1-validation.md`](docs/phase-1-validation.md)
-- [`docs/phase-1-vercel-setup.md`](docs/phase-1-vercel-setup.md)
+- [`docs/phase-2-acceptance.md`](docs/phase-2-acceptance.md)
+- [`docs/phase-2-api.md`](docs/phase-2-api.md)
+- [`docs/phase-2-validation.md`](docs/phase-2-validation.md)
+- [`docs/phase-2-upgrade.md`](docs/phase-2-upgrade.md)
 
 ## Next milestone
 
-Phase 2 implements the resume domain schema, owner-scoped repositories, resume
-creation, listing, duplication, soft deletion, restore, and dashboard data.
-
-> Windows note: if `npm ci` reports `EPERM`, close running Node/Next processes, delete `node_modules`, and retry from a short path such as `C:\\dev\\resume-builder-saas-phase1`.
+Phase 3 implements the complete resume editor, repeatable resume content
+tables, live preview, operation-based autosave, revision conflict handling,
+section ordering, and item ordering.
