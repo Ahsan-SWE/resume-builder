@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EditorWireframe } from "@/components/editor/editor-wireframe";
+import { Phase3Editor } from "@/components/editor/phase3-editor";
 import { requireServerSession } from "@/lib/auth/session";
 import { AppError } from "@/lib/errors/app-error";
 import { getUserResume } from "@/lib/resumes/service";
@@ -47,7 +47,7 @@ export default async function ResumeEditorPage({ params }: ResumeEditorPageProps
   const resume = await loadResumeForEditor(session.user.id, parsedResumeId.data);
 
   return (
-    <EditorWireframe
+    <Phase3Editor
       resumeId={resume.id}
       title={resume.title}
       templateKey={resume.templateKey}
